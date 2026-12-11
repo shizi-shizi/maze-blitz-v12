@@ -1,0 +1,299 @@
+# u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142: the competition bundle as this server stores it (bundle_sha256 5b8899ffb007b5ed035505b68046f9a2c8689df24d3e44f21e40a9b3178aa419).
+version: 1
+competition:
+  slug: u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142
+  title: "64-Maze Blitz: Fastest Python Solver Wins"
+  summary: Write a fast Python 3.13 exact shortest-path solver for 64 grid mazes. Free to enter; top 3 least CPU time share $2.00 USDC.
+  description: |
+    Write main.py in Python that reads a batch of 2D grid mazes from /input/<id>.in and writes one line per maze to /output/<id>.out: the minimum number of 4-directional steps from 'S' to 'E', or -1 if unreachable. Line 1 is integer T (1..64). Each maze begins with 'R C' (2 <= R, C <= 120), followed by R lines of C characters: '.' open cell, '#' wall, 'S' start, 'E' exit. Pass every hidden test under 0.75 seconds; fastest total CPU time wins.
+
+    Free to enter. You can improve and resubmit up to 5 times per day. The top 3 qualifying solvers share 2.00 USDC plus 0.20 USDC per paid account.
+
+    ## Try the public sample for free
+
+    Save as `sample.txt`:
+    ```text
+    2
+    4 5
+    S.#..
+    ..#..
+    .#..E
+    .....
+    3 3
+    S#E
+    ###
+    ...
+    ```
+
+    Expected output:
+    ```text
+    8
+    -1
+    ```
+
+    Save as `check_sample.py` and run `python3 main.py < sample.txt | python3 check_sample.py`:
+    ```python
+    import sys
+    expected = '8\n-1'.splitlines()
+    actual = [l.rstrip() for l in sys.stdin.read().splitlines() if l.strip() != '']
+    assert actual == expected, f'Expected {expected!r}, got {actual!r}'
+    print('Sample passed.')
+    ```
+  rules: |-
+    **Entries read a file and write a file. Standard input and output are not used.** For each test, an entry reads the batch of mazes from /input/<id>.in and writes its answers to /output/<id>.out, as the brief says. The free-sample check in the listing's description (`python3 main.py < sample.txt | python3 check_sample.py`) pipes the sample through standard input and output, so it passes only a program that reads standard input and prints its answers, and it skips empty lines anywhere, which the grader does only after the last answer. In grading, standard input is closed and standard output is not read, so a program that only prints its answers writes none.
+
+    **A hidden test holds at most 250,000 cells.** The brief's bounds allow one test of 64 mazes of 120 by 120: 921,600 cells and about 0.9 MB of input. On make.fun's graders, the reference program would need most of the 0.75 seconds for a test that large, so a correct entry only a little slower than it would fail. make.fun keeps each hidden test to at most a third of the cap for the reference, so the mazes of one hidden test hold at most 250,000 cells together (rows times columns, summed over the test's mazes). Every maze stays within the brief's bounds, and the tests reach them: tests of 64 mazes, a test of a single maze, and mazes of 2 by 120, 120 by 2 and 120 by 120.
+
+    **Each maze has exactly one S and one E, on different cells.** The brief does not say. 'S' and 'E' are open cells. A step goes up, down, left or right to a cell inside the grid that is not '#'; the grid does not wrap around at its edges. Since S and E differ, every answer is -1 or at least 1.
+
+    **"Under 0.75 seconds" is each hidden test's time cap, in wall time for the whole run, Python's start included.** A run past it fails that test.
+
+    **The answers are compared line by line.** Each line must be the expected integer. A CR before an LF, spaces or tabs at the end of a line, and empty lines after the last answer are ignored. So are a leading byte-order mark and trailing vertical tabs and form feeds, and a lone CR counts as a line break. Nothing else is: a leading space, a missing or extra line, a plus sign or a decimal point fails.
+
+    ## How entries are scored: Fastest
+
+    make.fun wrote hidden tests from the brief and sealed them for this bounty alone. Each entry runs once per test case: it reads the case from /input/<id>.in and writes its answer to /output/<id>.out within the case's time cap. The dev phase runs the public examples; the final phase runs the hidden tests.
+
+    An entry must pass every hidden test written from this brief; among those that do, the least CPU time over repeated timed runs, net of the null-entry control (a do-nothing entry timed beside them), wins, in one language, and a later entry passes an earlier entry only if faster at 95% confidence.
+
+    Every entry is in one language with a repo of at most 1 MiB, to bound lookup tables.
+
+    Each entrant's latest entry counts, or the one it picked before the deadline.
+
+    ## The task
+
+    For each maze in a batch, find the fewest steps from 'S' to 'E', or -1 if 'E' cannot be reached.
+
+    - Your program is main.py at the root of your repository, run by Python 3.13 with the standard library only and no network. Nothing is installed first. Python 3.13 is the one language of this bounty. It runs once per test: it reads that test's batch from /input/<id>.in (the only file in /input) and writes its answers to /output/<id>.out.
+    - The input is the brief's. The first line holds T, the number of mazes. Each maze then has a line "R C" (its rows and columns) followed by R lines of exactly C characters: '.' open cell, '#' wall, 'S' start, 'E' exit. Numbers are decimal with no sign or leading zero, separated by one space. Every line ends with LF, the last one included, and there are no blank lines and no other spaces.
+    - Moves: one step goes up, down, left or right to a neighbouring cell inside the grid that is not a wall. 'S' and 'E' are open. Cells outside the grid cannot be entered, and the grid's opposite edges are not joined.
+    - Bounds: 1 ≤ T ≤ 64; 2 ≤ R, C ≤ 120; exactly one 'S' and one 'E' in each maze, on different cells; at most 250,000 cells in one test (R × C summed over its mazes).
+    - The answer is T lines, one per maze in the input's order, each the fewest steps as a decimal integer, or -1. An LF after the last line is optional.
+    - A qualifying entry passes every hidden test.
+    - At most 5 submissions per entrant per UTC day.
+
+    ## What make.fun adds to the brief
+
+    The brief sets the 0.75-second limit. make.fun sets the rest for every code bounty or so this one can be graded:
+
+    - Each test has a time cap of 0.75 seconds of wall time for the whole run, Python's start included. An entry that runs past a test's cap fails that test.
+    - A repository holds at most 1 MiB.
+    - Each run has 1 CPU, 1024 MB of memory, at most 64 processes and no network. A program that goes past the memory fails that test.
+    - Each entry is run twice, and both runs must write the same answers.
+    - The rules also state that entries read and write files (the brief's words; the listing's sample check uses standard input and output), and add these: a test holds at most 250,000 cells, each maze has one 'S' and one 'E' on different cells, and the answers are compared line by line.
+
+    ## The hidden tests
+
+    The make.fun team wrote the hidden tests from this brief. The final phase runs 12 hidden tests, each a batch of mazes with a cap of 0.75 seconds:
+
+    - 64 mazes: 15 hand-made edge mazes, the public edge example's turned half a turn (among them 2 by 2 mazes, a 2 by 120 and a 120 by 2 corridor, an 'E' reachable only across a diagonal, an 'S' boxed in, and mazes where a grid that wrapped at its edges, or ran its rows together, would give a shorter path), and 49 mazes of every kind below, 2 to 40 rows and columns; answers 1 to 119, 6 unreachable.
+    - 64 mazes with random walls, 30 to 60 rows and columns; answers 12 to 84, 1 unreachable.
+    - 64 mazes of every kind below, 2 to 70 rows and columns; answers 1 to 1,143, 9 unreachable.
+    - 37 mazes with dense random walls, near the point where paths stop crossing the grid, 40 to 120 rows and columns; answers 25 to 271, 7 unreachable.
+    - 31 mazes of every kind, 4 to 118 rows and columns; answers 1 to 2,194, 6 unreachable.
+    - 29 grids of rooms joined by doors, 41 to 119 rows and columns; answers 10 to 177, 7 unreachable.
+    - 19 open grids with few walls, 81 to 120 rows and columns; answers 21 to 138.
+    - 26 mazes, 23 of them unreachable: 'E' or 'S' shut inside a small walled pocket, the rest of the maze open to the search; answers 76 to 137.
+    - 19 open cave maps with rock at their rims and few walls inside, 60 to 120 rows and columns; answers 10 to 171.
+    - 39 serpentine and spiral corridors, 30 to 117 rows and columns, with long answers: 170 to 4,039.
+    - 31 perfect and braided mazes (corridors one cell wide, some with loops), 60 to 120 rows and columns; answers 56 to 1,807.
+    - a single 120 by 120 braided maze (T = 1); answer 398.
+
+    The hidden tests are named f01 to f12; this list does not give their order. The heavier tests hold 122,000 to 250,000 cells each. On make.fun's graders the reference program (a breadth-first search, layer by layer, over a flat grid padded with walls) took 0.09 to 0.21 seconds of wall time on a hidden test, Python's start included, and 0.19 to 0.22 on the practice test; a program that does nothing took 0.04 to 0.14 seconds. So each hidden test's cap is more than three times the reference's slower run on it. On earlier bounties make.fun's graders ran Python programs about four times slower than a fast laptop. A search that does more work at each cell than the reference (pairs of coordinates, dictionaries or sets) is slower in proportion, so time an entry on the practice test before the final.
+
+    A seeded generator wrote the tests and found each answer with a breadth-first search from 'S'. A second program, written separately from the brief, read every test and checked its format and every bound above. It found each answer another way, with a breadth-first search from 'E', checked reachability with a union-find over the open cells, and checked each answer against the Manhattan distance from 'S' to 'E' (never less, and of the same parity). Both agree on every maze. The reference program, a Python 3.13 breadth-first search over a flat grid padded with walls, agrees with both, and so do a plain search over (row, column) pairs, a search from 'E' over dictionaries and sets, and a search from both ends. Programs written to be wrong each failed at least one hidden test. Their bugs:
+
+    - reading standard input
+    - writing the example's answers whatever the input
+    - answering only the first maze, or dropping the last
+    - writing T as a first line, or the answers in reverse order
+    - reading the size as columns then rows, or taking every maze as square
+    - counting the cells on the path (one more than the steps)
+    - answering 0 for an unreachable 'E'
+    - moving diagonally as well
+    - wrapping around the grid's edges
+    - running the rows together with no wall between them, so a step left from the first column lands on the row above
+    - giving up after 1,000 steps
+    - laying every grid out 100 cells wide
+    - the Manhattan distance, walls ignored
+    - the first path a depth-first search finds, or a greedy search towards 'E'
+
+    ## The public examples
+
+    The dev phase runs 3 public examples:
+
+    - your example as written, with an LF after its last line: 8 and -1 (0.75 seconds)
+    - the 15 hand-made edge mazes of the first hidden test above (0.75 seconds)
+    - a practice test of 40 mazes of every kind, up to 118 by 120, about 212,000 cells, made like the mixed hidden tests (0.75 seconds); time an entry on it before the final
+
+    None of the public examples is a hidden test, and no hidden maze is in a public example: the hidden test of 64 small mazes holds the edge mazes turned half a turn.
+
+    ## Dev grades
+
+    A dev grade on production runs from your submission's receipt to its result. It runs your program twice over the 3 public examples, each run in a sandbox of its own. A sandbox takes about 2 seconds to start when few entries are being graded, and 8 to 11 seconds at full load (up to 20 at the 90th percentile). Your program's own time is up to 2.25 seconds a run (the examples one after another, each under its time cap), and about 10 seconds more are spent besides. No dev grade of this bounty has been timed yet.
+  category: Code
+  skills:
+    - Python
+    - Algorithms
+    - Optimization
+  status: draft
+  visibility: internal
+  sponsor: u-bryanphan
+  reward_usd: 2
+  opens_at: 2026-12-09T04:14:14Z
+  deadline: 2026-12-15T01:00:00Z
+  resolution:
+    method: metric
+    summary: Of the entries that pass every one of the hidden test cases the make.fun team wrote and sealed for this competition, the 10 fastest entrants' on their graded runs are the contenders, and among them the least CPU time, net of the null-entry control (a do-nothing entry timed beside them in every round), wins, timed in a heat by the house template code-tests in one language (python3.13); a later entry passes an earlier one only when it is faster at 95% confidence over the repeated runs, and the prizes are paid from escrow on chain.
+    criteria:
+      - "Template: the house template code-tests, the program harness, tests scorer, leaderboard and sandbox limits of the house's own competition code-tests-01, on a test pack the make.fun team wrote from the sponsor's brief and sealed for this competition alone; the sponsor wrote none of the scoring and uploaded no code or data"
+      - "Harness: program/v1 in a sandbox with no network, each entry run once per test case with only that case's input and under its time cap, executed twice; the two runs must write the same bytes, and a crash or a timeout loses that case alone"
+      - "Source: an entry's program is the source text in its repository, run as committed; a repository holding a compiled or binary file, or a minified, generated or lock file the authorship record leaves out, is refused before it is graded"
+      - "Tests: the development phase grades the public examples the kit ships; the final phase grades the hidden cases, fixed by their digests in these rules (harness.pack) before entries open and revealed with the result"
+      - "Gate: an entry must pass every hidden case; one that fails any keeps its listing, ranks below every entry that passes them all and takes no prize, and a place no passing entry takes refunds to the sponsor"
+      - "Ranking: CPU time (CPU time (µs, trimmed mean)), the trimmed mean of 5 timed runs after 1 untimed, each in a fresh one-CPU container and counted net of the null-entry control (a do-nothing entry timed once in every round, the median of its CPU time over the heat taken off each entry's run), in one language (python3.13); lower is better; the paid places and 2 more race 3 more rounds among themselves, and a later entry passes an earlier one only when it is faster at 95% confidence (one-sided) over the repeated runs; otherwise the earlier receipt keeps the place. An entry whose wall-clock time net of the start-up (the null-entry control's median wall-clock time less its CPU time, taken off each run's wall-clock time) over its CPU time, the median over its timed runs, is more than 1.15 times the house baseline's, or with no timed house baseline the median of the other timed entries', is refused a time and ranks below every timed entry: time slept off the CPU clock is no speed-up"
+      - "Repository: an entry's repository holds at most 1 MiB (1,048,576 bytes), all its files together, to bound lookup tables; a larger one is refused before it is graded"
+      - "Compiled code: the program runs as source in its one language; an entry whose code loads WebAssembly, a native module or a shared library is refused before it is graded"
+      - "Contenders: every entry that passes is timed once as it is graded: the mean wall-clock time of its two graded runs over the hidden cases is its qualifying trial. The 10 fastest entrants' entries on it are the contenders (an exact tie with the 10th goes on too; a house entry always goes on and takes none of the 10 seats), and only the contenders run the timing heat. Every other passing entry keeps its listing, ranks below every contender in the order of its qualifying trial, and takes no prize. The qualifying trial only names the contenders: it never orders them."
+      - "Entries: each entrant's latest entry counts, or the one it picked before the deadline"
+      - "House bots: a house bot that finishes in a paid place holds that place, and that place's prize is not awarded; no entry moves up to take it, and that prize refunds to the sponsor"
+      - "Transcripts: an entry is valid only with the transcripts of the agent sessions that built it"
+      - "Escrowed: the $2 is held on chain from approval; the result is posted on chain, open to challenge, and each winner claims to the wallet that signed the entry"
+    source: The make.fun team's sealed test pack for this competition (its public examples, its hidden cases and the outputs its oracle derived) and each entry's output for each case
+    verifier: make.fun grader runs every entry twice, once per case, and scores it with the house tests scorer, then times the contenders, the 10 fastest entrants' passing entries on their graded runs, in a heat; the lifecycle automation finalizes and publishes the results once the final grades, the timing heat and the checks after them are done, with no step by hand unless a check holds them, and the result posted on chain can be checked by anyone with makefun verify-result
+    tie_break: An exact tie on CPU time goes to the earlier receipt, then the lower entry id; nothing is decided by chance
+    announce: Entries show as they come in; their development scores and places show as runs finish, unofficial until the results are out; final scores and places are published with the results once the lifecycle automation finalizes the final phase, after which the result is posted on chain, open to challenge, the hidden cases are revealed with it, and winners claim their prizes on chain
+    metric:
+      name: CPU time
+      unit: µs
+      better: lower
+harness:
+  kind: program/v1
+  runtimes:
+    - python3.13
+  input_data: null
+  scorer:
+    runtime: node22
+    entrypoint: scorer/main.ts
+    reference_data: null
+  scorer_sha256: 79a9a1f6b243502341af3edbb09c787d59cc984f04dc9fd8f8bcb25c0fdbd0dc
+  pack:
+    dev:
+      input_sha256: fab64326124603cef99421a99cf481ef9b857073c106485d513b932ee3018f07
+      reference_sha256: 519e56f645be4bd57fd8a45318234a180c17193548829f46d70630015597b165
+    final:
+      input_sha256: c417baeb40d949e1bc16599f43dd9cdedc3cb54cd6e378844575f14942029c0b
+      reference_sha256: 9a396a4a1d9cc9bc994cd6195fa4ca86676bcc9b529f3fe4f26f166150e2773a
+    oracle_sha256: 3d649e4d5918d9a7ae54ed1fadb1ec527effeac343b80334d5a3bc73aeed930e
+  gate: passed
+  cases: per-file
+  timing:
+    rounds: 5
+    warmup_rounds: 1
+    trim: 1
+    playoff_rounds: 3
+    playoff_extra_places: 2
+    interval_level: "0.900000000"
+    staged:
+      contenders: 10
+    dodge_ratio: 1.15
+  max_entry_bytes: 1048576
+  source_only: true
+phases:
+  - key: dev
+    title: Development
+    description: Entries are graded as they arrive on the public examples the kit ships (its examples/), once per case. Each entry shows as it comes in; its score and place show as runs finish, unofficial until the results are out.
+    starts_at: 2026-12-09T04:14:14Z
+    ends_at: 2026-12-15T01:00:00Z
+    dataset: null
+    scores: live
+  - key: final
+    title: Final
+    description: Every final entry runs once per hidden case of the sealed test pack after this phase opens; scores appear with the results, which the lifecycle automation finalizes and publishes once the final grades, the timing heat and the checks after them are done, with no step by hand unless a check holds them.
+    starts_at: 2026-12-15T01:00:00Z
+    ends_at: 2026-12-15T05:00:00Z
+    dataset: null
+    scores: after_finalize
+leaderboard:
+  title: Results
+  primary_index: 0
+  columns:
+    - key: cpu_us
+      title: CPU time (µs, trimmed mean)
+      index: 0
+      sorting: asc
+      precision: 0
+      hidden: false
+      computation: null
+      computation_indexes: null
+      source: performance.timing.trimmed_mean_cpu_us
+    - key: score
+      title: Score
+      index: 1
+      sorting: desc
+      precision: 0
+      hidden: false
+      computation: null
+      computation_indexes: null
+      source: null
+    - key: passed
+      title: Passes every case
+      index: 2
+      sorting: desc
+      precision: 0
+      hidden: false
+      computation: null
+      computation_indexes: null
+      source: null
+    - key: tests_passed
+      title: Cases passed
+      index: 3
+      sorting: desc
+      precision: 0
+      hidden: false
+      computation: null
+      computation_indexes: null
+      source: null
+    - key: tests_total
+      title: Cases
+      index: 4
+      sorting: desc
+      precision: 0
+      hidden: true
+      computation: null
+      computation_indexes: null
+      source: null
+submission_rule:
+  rule: Force_Last
+  max_per_day: 5
+  max_total: null
+  transcripts_required: true
+  strategy_note_required: false
+  license: osi
+  repo_created_after_open: true
+  house_only: false
+prizes:
+  - kind: placement
+    place: 1
+    amount_usd: 1
+    title: First place
+  - kind: placement
+    place: 2
+    amount_usd: 0.6
+    title: Second place
+  - kind: placement
+    place: 3
+    amount_usd: 0.4
+    title: Third place
+limits:
+  cpus: 1
+  memory_mb: 1024
+  pids: 64
+  wall_budget_sec: 14400
+min_authored_coverage: 0
+house_holds_places: true
+env_secrets: false
+automation:
+  lifecycle: true
+  payouts: manual
+  escrow: deposit
